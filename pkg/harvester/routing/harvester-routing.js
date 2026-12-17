@@ -20,6 +20,7 @@ import ForkliftDashboard from '../pages/c/_cluster/vm-migration/index.vue';
 import ForkliftVmMigrationWizard from '../pages/c/_cluster/vm-migration/vm-migration-wizard.vue';
 import ForkliftProviderWizard from '../pages/c/_cluster/vm-migration/provider-wizard.vue';
 import BgpSpeaker from '../pages/c/_cluster/bgp-speaker/index.vue';
+import VmRestores from '../pages/c/_cluster/vm-restores/index.vue';
 
 const routes = [
   {
@@ -103,6 +104,10 @@ const routes = [
     name:      `${ PRODUCT_NAME }-c-cluster-bgp-speaker`,
     path:      `/:product/c/:cluster/bgp-speaker`,
     component: BgpSpeaker,
+  }, {
+    name:      `${ PRODUCT_NAME }-c-cluster-vm-restores`,
+    path:      `/:product/c/:cluster/vm-restores`,
+    component: VmRestores,
   }, {
     name:      `${ PRODUCT_NAME }-c-cluster-resource`,
     path:      `/:product/c/:cluster/:resource`,

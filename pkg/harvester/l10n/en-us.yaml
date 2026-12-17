@@ -1423,11 +1423,12 @@ harvester:
         progress: Backup in progress
         complete: Backup completed
   restore:
-    label: Virtual Machine Restores
-    view: View restores
+    label: VM Restore Progress
+    view: View restore progress
     mode: Restore mode
     selected: Selected restore
     close: Close restore details
+    noActive: No VM restores are in progress.
     missing: This restore is no longer available.
     unavailable: Unable to load VM restores.
     phase:
@@ -2964,11 +2965,6 @@ typeLabel:
     {count, plural,
       one { Virtual Machine Backup }
       other { Virtual Machine Backups }
-    }
-  harvesterhci.io.virtualmachinerestore: |-
-    {count, plural,
-      one { Virtual Machine Restore }
-      other { Virtual Machine Restores }
     }
   kubeovn.io.vpc: |-
     {count, plural,

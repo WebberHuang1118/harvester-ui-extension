@@ -3,29 +3,29 @@ import { Banner } from '@components/Banner';
 import ButtonGroup from '@shell/components/ButtonGroup';
 import SortableTable from '@shell/components/SortableTable';
 import { AGE } from '@shell/config/table-headers';
-import RestoreStatus from '../components/RestoreStatus.vue';
-import { countedNamespaces } from '../store/harvester-store/getters';
-import { HCI } from '../types';
+import RestoreStatus from '../../../../components/RestoreStatus.vue';
+import { countedNamespaces } from '../../../../store/harvester-store/getters';
+import { HCI } from '../../../../types';
 
 const headers = [
   {
     name:     'target',
     labelKey: 'harvester.tableHeaders.targetVm',
-    value:    'spec.target.name',
-    sort:     'spec.target.name',
-    search:   ['spec.target.name', 'id'],
+    value:    'target',
+    sort:     'target',
+    search:   ['target', 'id'],
   },
   {
     name:     'namespace',
     labelKey: 'tableHeaders.namespace',
-    value:    'metadata.namespace',
-    sort:     'metadata.namespace',
+    value:    'namespace',
+    sort:     'namespace',
   },
   {
     name:     'state',
     labelKey: 'tableHeaders.state',
     value:    'restorePhase',
-    sort:     ['restorePhase', 'status.progress'],
+    sort:     ['restorePhase', 'restoreProgress.percentage'],
     search:   ['restorePhase', 'failureCondition.message'],
     width:    290,
   },
@@ -38,22 +38,39 @@ const headers = [
   {
     name:     'mode',
     labelKey: 'harvester.restore.mode',
-    value:    'spec.newVM',
-    sort:     'spec.newVM',
+    value:    'newVM',
+    sort:     'newVM',
     search:   false,
   },
   AGE,
 ];
 
+// Keep resource actions out of the table, including its keyboard and context menus.
+function restoreRow(restore) {
+  return {
+    id:                restore.id,
+    target:            restore.spec.target.name,
+    namespace:         restore.metadata.namespace,
+    newVM:             restore.spec.newVM,
+    sourceBackup:      restore.sourceBackup,
+    creationTimestamp: restore.creationTimestamp,
+    restorePhase:      restore.restorePhase,
+    failureCondition:  restore.failureCondition,
+    get restoreProgress() {
+      return restore.restoreProgress;
+    },
+  };
+}
+
 export default {
-  name:       'HarvesterListRestore',
+  name:       'HarvesterVmRestores',
   components: {
     Banner, ButtonGroup, RestoreStatus, SortableTable
   },
   inheritAttrs: false,
 
   data() {
-    return { headers, phase: 'all' };
+    return { headers, phase: 'restoring' };
   },
 
   async fetch() {
@@ -86,7 +103,7 @@ export default {
 
     filters() {
       const counts = {
-        all: this.restores.length, restoring: 0, failed: 0, completed: 0,
+        restoring: 0, failed: 0, completed: 0, all: this.restores.length,
       };
 
       for (const restore of this.restores) {
@@ -100,11 +117,9 @@ export default {
     },
 
     filteredRestores() {
-      if (this.phase === 'all') {
-        return this.restores;
-      }
+      const rows = this.phase === 'all' ? this.restores : this.restores.filter((row) => row.restorePhase === this.phase);
 
-      return this.restores.filter((row) => row.restorePhase === this.phase);
+      return rows.map(restoreRow);
     },
   },
 };
@@ -112,6 +127,9 @@ export default {
 
 <template>
   <div>
+    <h1 class="mb-20">
+      {{ t('harvester.restore.label') }}
+    </h1>
     <Banner
       v-if="$fetchState.error"
       color="error"
@@ -129,7 +147,7 @@ export default {
             </div>
             <strong>{{ selected.metadata.namespace }}/{{ selected.spec.target.name }}</strong>
             <div class="text-muted">
-              {{ selected.id }}
+              {{ t('harvester.backup.restore.backup') }} {{ selected.sourceBackup }}
             </div>
           </div>
           <div role="status">
@@ -156,6 +174,7 @@ export default {
         :rows="filteredRestores"
         :headers="headers"
         :loading="$fetchState.pending"
+        :no-rows-key="phase === 'restoring' ? 'harvester.restore.noActive' : 'sortableTable.noRows'"
         key-field="id"
         :table-actions="false"
         :row-actions="false"
@@ -176,14 +195,14 @@ export default {
             replace
             :to="{ query: { ...$route.query, restore: row.id } }"
           >
-            {{ row.spec.target.name }}
+            {{ row.target }}
           </router-link>
         </template>
         <template #cell:state="{row}">
           <RestoreStatus :restore="row" />
         </template>
         <template #cell:mode="{row}">
-          {{ t(row.spec.newVM ? 'harvester.action.restoreNewVM' : 'harvester.action.restoreExistingVM') }}
+          {{ t(row.newVM ? 'harvester.action.restoreNewVM' : 'harvester.action.restoreExistingVM') }}
         </template>
       </SortableTable>
     </template>

@@ -13,9 +13,8 @@ export function restoreLocation(getters, restore) {
   }
 
   return {
-    name:   `${ PRODUCT_NAME }-c-cluster-resource`,
-    params: { resource: HCI.RESTORE },
-    query:  restore ? { restore } : {},
+    name:  `${ PRODUCT_NAME }-c-cluster-vm-restores`,
+    query: restore ? { restore } : {},
   };
 }
 

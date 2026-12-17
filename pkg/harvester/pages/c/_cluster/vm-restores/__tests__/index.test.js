@@ -1,11 +1,11 @@
 import { mount, RouterLinkStub } from '@vue/test-utils';
 import { nextTick, reactive } from 'vue';
 import SortableTable from '@shell/components/SortableTable';
-import { HCI } from '../../types';
-import Restore from '../../models/harvesterhci.io.virtualmachinerestore';
-import RestoreList from '../harvesterhci.io.virtualmachinerestore.vue';
+import { HCI } from '../../../../../types';
+import Restore from '../../../../../models/harvesterhci.io.virtualmachinerestore';
+import RestoreList from '../index.vue';
 
-jest.mock('../../models/harvester', () => ({ __esModule: true, default: class {} }));
+jest.mock('../../../../../models/harvester', () => ({ __esModule: true, default: class {} }));
 
 function restore(index, namespace = 'default') {
   return Object.assign(Object.create(Restore.prototype), {
@@ -39,7 +39,8 @@ function mountList(rows, selected) {
     global: {
       mocks: {
         $store:      store,
-        $route:      { query: { restore: selected }, params: { resource: HCI.RESTORE } },
+        $route:      { query: { restore: selected }, params: {} },
+        $router:     { replace: jest.fn() },
         $fetchState: { pending: false },
         t:           (key) => key,
       },
@@ -53,7 +54,7 @@ function mountList(rows, selected) {
   };
 }
 
-describe('list: VM restores', () => {
+describe('page: VM restore progress', () => {
   it('tracks one thousand restores with a single collection watch and a bounded page', async() => {
     const rows = reactive(Array.from({ length: 1000 }, (_, i) => restore(i)));
     const { wrapper, store, table } = mountList(rows, rows[0].id);
@@ -78,8 +79,52 @@ describe('list: VM restores', () => {
     });
     await nextTick();
     expect(table.text()).toContain('25%');
+
+    // Retained records must not crowd an active restore off the first page.
+    table.vm.searchQuery = '';
+    rows.slice(1).forEach((row) => {
+      row.status.complete = true;
+    });
+    await nextTick();
+    expect(table.vm.totalRows).toBe(1);
+    expect(table.text()).toContain('harvester.restore.phase.completed (999)');
+    expect(table.getComponent(RouterLinkStub).props('to')).toStrictEqual({ query: { restore: rows[0].id } });
     expect(store.dispatch).toHaveBeenCalledTimes(1);
 
+    wrapper.unmount();
+  });
+
+  it('moves finished restores out of the active view without exposing resource actions or deleting them', async() => {
+    const rows = reactive([restore(1), restore(2)]);
+    const remove = jest.fn();
+
+    rows[0].remove = remove;
+    rows[0].availableActions = [{
+      action: 'remove', enabled: true, bulkable: true
+    }];
+    rows[1].status = { complete: true };
+    const { wrapper, table, store } = mountList(rows, rows[0].id);
+
+    expect(table.vm.totalRows).toBe(1);
+    expect(table.props('tableActions')).toBe(false);
+    expect(table.props('rowActions')).toBe(false);
+    expect(table.props('rows')[0]).not.toHaveProperty('availableActions');
+    expect(table.props('rows')[0]).not.toHaveProperty('remove');
+    expect(wrapper.get('.selected-restore').text()).toContain('backups/source-1');
+    expect(wrapper.text()).not.toContain(rows[0].id);
+
+    rows[0].status = { complete: true };
+    await nextTick();
+    expect(table.vm.totalRows).toBe(0);
+    expect(wrapper.get('.selected-restore').text()).toContain('harvester.restore.phase.completed');
+
+    await wrapper.get('.selected-restore button').trigger('click');
+    expect(wrapper.vm.$router.replace).toHaveBeenCalledWith({ query: { restore: undefined } });
+    await wrapper.get('[data-testid="button-group-child-2"]').trigger('click');
+    expect(table.vm.totalRows).toBe(2);
+    expect(table.text()).toContain('vm-1');
+    expect(remove).not.toHaveBeenCalled();
+    expect(store.dispatch).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 
@@ -127,7 +172,7 @@ describe('list: VM restores', () => {
     expect(wrapper.get('.selected-restore').text()).toContain('exceeded quota');
     expect(table.text()).toContain('harvester.restore.phase.failed (2)');
     expect(table.text()).toContain('harvester.restore.phase.completed (1)');
-    await wrapper.get('[data-testid="button-group-child-2"]').trigger('click');
+    await wrapper.get('[data-testid="button-group-child-1"]').trigger('click');
     expect(table.vm.totalRows).toBe(2);
     expect(table.find('[role="progressbar"]').exists()).toBe(false);
 

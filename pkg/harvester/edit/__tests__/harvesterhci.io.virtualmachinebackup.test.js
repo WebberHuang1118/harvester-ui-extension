@@ -48,9 +48,8 @@ describe('opening a VM restore', () => {
     expect(restore.spec.virtualMachineBackupNamespace).toBe('source');
     expect(restore.notifyGeneratedName).not.toHaveBeenCalled();
     expect(ctx.$router.push).toHaveBeenCalledWith({
-      name:   'harvester-c-cluster-resource',
-      params: { resource: HCI.RESTORE },
-      query:  { restore: 'target/restore-daily-12345' },
+      name:  'harvester-c-cluster-vm-restores',
+      query: { restore: 'target/restore-daily-12345' },
     });
   });
 
@@ -88,9 +87,8 @@ describe('opening a VM restore', () => {
     const { name } = doAction.mock.calls[0][1];
 
     expect(ctx.$router.push).toHaveBeenCalledWith({
-      name:   'harvester-c-cluster-resource',
-      params: { resource: HCI.RESTORE },
-      query:  { restore: `target/${ name }` },
+      name:  'harvester-c-cluster-vm-restores',
+      query: { restore: `target/${ name }` },
     });
     expect(dialog.$emit).toHaveBeenCalledWith('close');
     expect(button).toHaveBeenCalledWith(true);

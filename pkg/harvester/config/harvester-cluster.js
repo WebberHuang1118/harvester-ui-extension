@@ -79,6 +79,7 @@ const SOURCE_RULES_GROUP = `${ RULES_GROUP }::Source Rules`;
 const DESTINATION_RULES_GROUP = `${ RULES_GROUP }::Destination Rules`;
 // The BGP speaker part of the Kube-OVN Configuration. If more parts get a form, they can move into a Configuration group.
 const BGP_SPEAKER = 'bgp-speaker';
+const VM_RESTORES = 'vm-restores';
 
 export const PRODUCT_NAME = 'harvester';
 
@@ -705,7 +706,7 @@ export function init($plugin, store) {
     [
       HCI.SCHEDULE_VM_BACKUP,
       HCI.BACKUP,
-      HCI.RESTORE,
+      VM_RESTORES,
       HCI.SNAPSHOT,
       HCI.VM_SNAPSHOT,
     ],
@@ -796,19 +797,25 @@ export function init($plugin, store) {
     exact: false
   });
 
-  configureType(HCI.RESTORE, { isCreatable: false, canYaml: false });
+  // Restores stay tied to their target VMs. Only expose progress in the Harvester UI.
+  const restoreRoute = { name: `${ PRODUCT_NAME }-c-cluster-vm-restores` };
+
+  configureType(HCI.RESTORE, {
+    customRoute: restoreRoute,
+    isCreatable: false,
+    isEditable:  false,
+    isRemovable: false,
+    canYaml:     false,
+  });
   virtualType({
     labelKey:   'harvester.restore.label',
-    name:       HCI.RESTORE,
+    name:       VM_RESTORES,
     namespaced: true,
     weight:     199,
     ifHaveType: HCI.RESTORE,
     ifHaveVerb: 'GET',
-    route:      {
-      name:   `${ PRODUCT_NAME }-c-cluster-resource`,
-      params: { resource: HCI.RESTORE }
-    },
-    exact: false
+    route:      restoreRoute,
+    exact:      false,
   });
 
   configureType(HCI.VLAN_CONFIG, { hiddenNamespaceGroupButton: true, canYaml: false });
