@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[4044],{14044(e,r,t){t.r(r),t.d(r,{default:()=>i});var n=t(20641);function o(e,r,t,o,s,a){const u=(0,n.g2)("ResourceDetail");return(0,n.uX)(),(0,n.Wv)(u,{"store-override":"rancher","resource-override":"token","parent-route-override":"account"})}var s=t(53601);const a={name:"APIKeyCreate",components:{ResourceDetail:s.A}};var u=t(66262);const c=(0,u.A)(a,[["render",o]]),i=c}}]);
+//# sourceMappingURL=4044.6253ef3b.js.map

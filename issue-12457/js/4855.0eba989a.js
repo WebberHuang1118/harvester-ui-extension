@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[4855],{34855(e,t,r){r.r(t),r.d(t,{default:()=>i});var n=r(20641);function a(e,t,r,a,s,c){const o=(0,n.g2)("ResourceDetail");return(0,n.uX)(),(0,n.Wv)(o,{"parent-route-override":"c-cluster-fleet-application"})}var s=r(53601);const c={name:"FleetApplicationCreatePage",components:{ResourceDetail:s.A}};var o=r(66262);const u=(0,o.A)(c,[["render",a]]),i=u}}]);
+//# sourceMappingURL=4855.0eba989a.js.map

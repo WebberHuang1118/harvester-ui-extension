@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[4961],{74961(e,n,t){t.r(n),t.d(n,{default:()=>c});var r=t(20641);function s(e,n,t,s,i,o){return(0,r.uX)(),(0,r.CE)("div",null,"Redirecting...")}const i={mounted(){const e=this.$store.getters["backToRancherLink"];window.location.href=e}};var o=t(66262);const u=(0,o.A)(i,[["render",s]]),c=u}}]);
+//# sourceMappingURL=4961.ed833277.js.map

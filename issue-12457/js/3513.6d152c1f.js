@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[3513],{73513(e,r,t){t.r(r),t.d(r,{default:()=>i});var n=t(20641);function a(e,r,t,a,u,o){const s=(0,n.g2)("ResourceDetail");return(0,n.uX)(),(0,n.Wv)(s,{"resource-override":"cloudcredential","parent-route-override":"c-cluster-manager-cloudCredential"})}var u=t(53601);const o={name:"CloudCredentialCreate",components:{ResourceDetail:u.A}};var s=t(66262);const c=(0,s.A)(o,[["render",a]]),i=c}}]);
+//# sourceMappingURL=3513.6d152c1f.js.map

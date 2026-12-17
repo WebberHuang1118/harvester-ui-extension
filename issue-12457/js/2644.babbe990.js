@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[2644],{52644(e,t,r){r.r(t),r.d(t,{default:()=>i});var n=r(20641);function s(e,t,r,s,a,u){const c=(0,n.g2)("ResourceDetail");return(0,n.uX)(),(0,n.Wv)(c,{"component-testid":"cluster-manager-create"})}var a=r(53601);const u={name:"ClusterResourceCreate",components:{ResourceDetail:a.A}};var c=r(66262);const o=(0,c.A)(u,[["render",s]]),i=o}}]);
+//# sourceMappingURL=2644.babbe990.js.map

@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[6141],{16141(e,r,t){t.r(r),t.d(r,{default:()=>d});var u=t(20641),n=t(90033);function s(e,r,t,s,a,o){return(0,u.uX)(),(0,u.CE)("div",null,"\n    Default dashboard for "+(0,n.v_)(o.product),1)}const a={computed:{product(){return this.$route.params.product}}};var o=t(66262);const c=(0,o.A)(a,[["render",s]]),d=c}}]);
+//# sourceMappingURL=6141.8e413d26.js.map

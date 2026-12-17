@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[8620],{98620(e,s,r){r.r(s),r.d(s,{default:()=>i});var n=r(20641);function t(e,s,r,t,u,a){const c=(0,n.g2)("ResourceDetail");return(0,n.uX)(),(0,n.Wv)(c)}var u=r(53601);const a={name:"ClusterResourceNamespaceId",components:{ResourceDetail:u.A}};var c=r(66262);const o=(0,c.A)(a,[["render",t]]),i=o}}]);
+//# sourceMappingURL=8620.6976df07.js.map

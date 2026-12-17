@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[3087],{23087(e,t,r){r.r(t),r.d(t,{default:()=>a});var s=r(47441);const c={fetch({store:e,redirect:t}){const r=e.getters["defaultClusterId"];t(r?{name:"c-cluster",params:{cluster:r}}:{name:"c-cluster-product",params:{cluster:"local",product:s.NAME}})}},u=c,a=u}}]);
+//# sourceMappingURL=3087.036423a1.js.map

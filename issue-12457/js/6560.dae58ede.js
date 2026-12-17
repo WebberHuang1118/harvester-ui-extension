@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[6560],{26560(e,r,t){t.r(r),t.d(r,{default:()=>n});var s=t(20641),a=t(853),u=t(55823);const c={render(){return(0,s.h)("div")},beforeCreate(){const e=!!this.$store.getters["management/schemaFor"](u.Mc.SETTING);return this.$router.replace({name:"c-cluster-product-resource",params:{...this.$route.params,product:a.NAME,resource:e?u.Mc.SETTING:u.Mc.FEATURE},hash:this.$route.hash})}},h=c,n=h}}]);
+//# sourceMappingURL=6560.dae58ede.js.map

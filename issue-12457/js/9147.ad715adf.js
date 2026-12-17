@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[9147],{79147(e,r,s){s.r(r),s.d(r,{default:()=>i});var n=s(20641);function t(e,r,s,t,u,a){const o=(0,n.g2)("ResourceDetail");return(0,n.uX)(),(0,n.Wv)(o)}var u=s(53601);const a={name:"RolesResourceCreate",components:{ResourceDetail:u.A}};var o=s(66262);const c=(0,o.A)(a,[["render",t]]),i=c}}]);
+//# sourceMappingURL=9147.ad715adf.js.map

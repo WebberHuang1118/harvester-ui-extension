@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkharvester_ui_extension"]=self["webpackChunkharvester_ui_extension"]||[]).push([[9760],{89760(e,r,n){n.r(r),n.d(r,{default:()=>c});var t=n(20641);function s(e,r,n,s,a,i){const o=(0,t.g2)("ResourceDetail");return(0,t.uX)(),(0,t.Wv)(o,{"resource-override":"kontainerDriver"})}var a=n(53601);const i={name:"KontainerDriverEditPage",components:{ResourceDetail:a.A}};var o=n(66262);const u=(0,o.A)(i,[["render",s]]),c=u}}]);
+//# sourceMappingURL=9760.42b1ba3d.js.map
