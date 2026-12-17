@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { BadgeState } from '@components/BadgeState';
 import HarvesterBackupProgressBar from '../formatters/HarvesterBackupProgressBar.vue';
 

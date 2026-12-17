@@ -55,6 +55,45 @@ function mountList(rows, selected) {
 }
 
 describe('page: VM restore progress', () => {
+  it('shows the VMR total and updates it independently of volume progress', async() => {
+    const row = restore(1);
+
+    row.status = {
+      complete:   false,
+      progress:   99,
+      conditions: [
+        {
+          type: 'InProgress', status: 'True', message: 'Restoring volumes'
+        },
+        {
+          type: 'Ready', status: 'False', message: 'Restoring volumes'
+        },
+      ],
+      restores: [{ volumeName: 'disk-1', progress: 25 }, { volumeName: 'disk-2', progress: 75 }],
+    };
+    const rows = reactive([row]);
+    const { wrapper, table } = mountList(rows, row.id);
+    const selected = wrapper.get('.selected-restore');
+
+    expect(selected.text()).toContain('99%');
+    expect(table.text()).toContain('99%');
+    expect(table.text()).not.toContain('50%');
+    expect(table.find('[role="progressbar"]').exists()).toBe(true);
+
+    rows[0].status.progress = 100;
+    await nextTick();
+    expect(selected.text()).toContain('100%');
+    expect(table.text()).toContain('100%');
+    expect(selected.text()).toContain('harvester.restore.phase.restoring');
+
+    rows[0].status.complete = true;
+    await nextTick();
+    expect(selected.text()).toContain('harvester.restore.phase.completed');
+    expect(table.vm.totalRows).toBe(0);
+    expect(selected.find('[role="progressbar"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
   it('tracks one thousand restores with a single collection watch and a bounded page', async() => {
     const rows = reactive(Array.from({ length: 1000 }, (_, i) => restore(i)));
     const { wrapper, store, table } = mountList(rows, rows[0].id);
