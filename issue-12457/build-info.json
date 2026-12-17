@@ -1,6 +1,6 @@
 {
   "branch": "issue-12457",
-  "commit": "69d5887277d9571f9b1b9eff5ded3cba69453df0",
+  "commit": "0e44e03f36b86b3218f7298c72b12eed0fbbb516",
   "repository": "WebberHuang1118/harvester-ui-extension",
   "buildAdjustment": "Replaced the dummy Slack webhook placeholder in the Rancher Slack receiver form."
 }
