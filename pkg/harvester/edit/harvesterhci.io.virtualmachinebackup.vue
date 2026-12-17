@@ -11,6 +11,7 @@ import { sortBy } from '@shell/utils/sort';
 import { clone } from '@shell/utils/object';
 import { HCI } from '../types';
 import { BACKUP_TYPE } from '../config/types';
+import { restoreLocation } from '../utils/backup';
 
 const createObject = {
   apiVersion: 'harvesterhci.io/v1beta1',
@@ -166,24 +167,31 @@ export default {
     async saveRestore(buttonCb) {
       this.update();
 
-      const proxyResource = await this.$store.dispatch('harvester/create', this.restoreResource);
-
-      proxyResource.metadata.namespace = this.namespace;
-      proxyResource.spec.virtualMachineBackupNamespace = this.backupNamespace;
+      let restore;
 
       try {
-        await proxyResource.save();
-        proxyResource.notifyGeneratedName?.();
-        buttonCb(true);
-
-        this.$router.push({
-          name:   this.doneRoute,
-          params: { resource: HCI.VM }
-        });
+        restore = await this.$store.dispatch('harvester/create', this.restoreResource);
+        restore.metadata.namespace = this.namespace;
+        restore.spec.virtualMachineBackupNamespace = this.backupNamespace;
+        await restore.save();
       } catch (err) {
         this.errors = exceptionToErrorsArray(err) || err;
         buttonCb(false);
+
+        return;
       }
+
+      buttonCb(true);
+      const location = restoreLocation(this.$store.getters, restore.id);
+
+      if (location) {
+        this.$router.push(location);
+
+        return;
+      }
+
+      restore.notifyGeneratedName?.();
+      this.$router.push({ name: this.doneRoute, params: { resource: HCI.VM } });
     },
 
     update() {

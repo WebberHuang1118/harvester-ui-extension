@@ -16,23 +16,18 @@ export default {
     isEmpty() {
       return this.value?.percentage === undefined;
     },
-    status() {
-      switch (this.value?.percentage) {
-      case 0:
-        return 'starting';
-      case 100:
-        return 'complete';
-
-      default:
-        return 'progress';
-      }
+    isComplete() {
+      // A restore may finish transferring data before the VM is ready.
+      return this.value?.complete ?? this.value?.percentage === 100;
     },
 
     percentage() {
       const value = Number(this.value.percentage);
       let color = 'bg-success';
 
-      if (value === 0) {
+      if (this.value.complete === false) {
+        color = 'bg-info';
+      } else if (value === 0) {
         color = 'bg-secondary';
       } else if (value < 30) {
         color = 'bg-darker';
@@ -69,7 +64,7 @@ export default {
     </span>
   </div>
   <div
-    v-else-if="status != 'complete'"
+    v-else-if="!isComplete"
     class="parent"
   >
     <div class="progress-box">

@@ -108,7 +108,7 @@ export default {
       return this.rows.some((r) => {
         const restore = r.restoreResource;
 
-        return restore && !restore.fromSnapshot && !restore.isComplete;
+        return restore && !restore.fromSnapshot && restore.restorePhase === 'restoring';
       });
     },
 

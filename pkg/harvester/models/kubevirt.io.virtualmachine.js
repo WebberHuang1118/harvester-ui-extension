@@ -964,22 +964,13 @@ export default class VirtVm extends HarvesterResource {
   }
 
   get restoreResource() {
-    const id = `${ this.metadata.namespace }/${ get(
-      this,
-      `metadata.annotations."${ HCI_ANNOTATIONS.RESTORE_NAME }"`
-    ) }`;
+    const name = this.restoreName;
 
-    const res = this.$getters['byId'](HCI.RESTORE, id);
-
-    if (res) {
-      const backupId = `${ res.spec?.virtualMachineBackupNamespace }/${ res.spec?.virtualMachineBackupName }`;
-      const backup = this.$getters['byId'](HCI.BACKUP, backupId);
-
-      // Snapshots and backups are told apart by spec.type
-      res.fromSnapshot = !!backup && backup.spec?.type === BACKUP_TYPE.SNAPSHOT;
+    if (!name) {
+      return undefined;
     }
 
-    return res;
+    return this.$getters['byId'](HCI.RESTORE, `${ this.metadata.namespace }/${ name }`);
   }
 
   get restoreProgress() {
@@ -987,27 +978,11 @@ export default class VirtVm extends HarvesterResource {
       return {};
     }
 
-    const status = this.restoreResource?.status;
-
-    if (status !== undefined) {
-      return {
-        type:       'restore',
-        percentage: status?.progress || 0,
-        details:    { volumes: status?.restores || [] }
-      };
-    }
-
-    return {};
+    return this.restoreResource?.restoreProgress || {};
   }
 
   get restoreState() {
-    const restore = this.restoreResource;
-
-    if (!restore) {
-      return true;
-    }
-
-    return restore.isComplete;
+    return this.restoreResource?.restorePhase !== 'restoring';
   }
 
   get actualState() {
@@ -1301,8 +1276,7 @@ export default class VirtVm extends HarvesterResource {
       return this.t('harvester.virtualMachine.hotplug.restartVMMessage');
     }
 
-    const restoreConditions = this.restoreResource?.status?.conditions || [];
-    const restoreError = restoreConditions.find((s) => s.error === true && s.reason === 'Error' && s.type === 'Ready');
+    const restoreError = this.restoreResource?.failureCondition;
 
     if (restoreError?.message) {
       return restoreError.message;

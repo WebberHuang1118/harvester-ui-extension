@@ -1,5 +1,6 @@
 import { reactive } from 'vue';
 import VirtVm from '../kubevirt.io.virtualmachine';
+import Restore from '../harvesterhci.io.virtualmachinerestore';
 import { POD, PV, PVC } from '@shell/config/types';
 import { HCI } from '../../types';
 
@@ -20,7 +21,7 @@ function createVm({
   const lists = reactive({
     [POD]:         pods,
     [PVC]:         pvcs,
-    [HCI.RESTORE]: restores,
+    [HCI.RESTORE]: restores.map((restore) => Object.assign(Object.create(Restore.prototype), restore)),
     [HCI.BACKUP]:  backups,
   });
   const byId = { [HCI.VMI]: vmi ? [vmi] : [] };
@@ -31,6 +32,11 @@ function createVm({
     schemaFor: () => undefined,
   };
   const globalReads = [];
+
+  for (const restore of lists[HCI.RESTORE]) {
+    restore.$getters = getters;
+  }
+
   const rootGetters = new Proxy({ 'harvester-common/getFeatureEnabled': () => false, ...root }, {
     get(target, key) {
       globalReads.push(key);
@@ -281,10 +287,8 @@ describe('class VirtVm', () => {
             namespace: 'ns1', name: 'vm1', annotations: { 'restore.harvesterhci.io/name': 'r1' }
           }
         },
-        restores: [{
-          id: 'ns1/r1', isComplete: false, spec: { virtualMachineBackupNamespace: 'ns1', virtualMachineBackupName: 'b1' }
-        }],
-        backups: [
+        restores: [{ id: 'ns1/r1', spec: { virtualMachineBackupNamespace: 'ns1', virtualMachineBackupName: 'b1' } }],
+        backups:  [
           { id: 'ns2/b1', spec: { type: 'snapshot' } },
           { id: 'ns1/b1', spec: { type: 'backup' } },
         ],
@@ -302,7 +306,7 @@ describe('class VirtVm', () => {
       lists[HCI.BACKUP].splice(1, 1);
       expect(vm.restoreResource.fromSnapshot).toBe(false);
 
-      lists[HCI.RESTORE][0].isComplete = true;
+      lists[HCI.RESTORE][0].status = { complete: true };
       expect(vm.restoreState).toBe(true);
     });
   });
@@ -456,10 +460,31 @@ describe('class VirtVm', () => {
             name: 'vm1', namespace: 'ns1', annotations: { 'restore.harvesterhci.io/name': 'r1' }
           }
         },
-        restores: [{ id: 'ns1/r1', isComplete: false }]
+        restores: [{ id: 'ns1/r1' }]
       });
 
       expect(vm.actualState).toBe('Restoring');
+      expect(vm.restoreProgress).toMatchObject({ percentage: 0, complete: false });
+    });
+
+    it('keeps transfer progress separate from completion and stops restoring on terminal failure', () => {
+      const { vm, lists } = createVm({
+        vmi:      readyVmi(),
+        restores: [{ id: 'ns1/r1', status: { progress: 100, restores: [{ volumeName: 'root', progress: 100 }] } }]
+      });
+
+      vm.metadata.annotations['restore.harvesterhci.io/name'] = 'r1';
+      expect(vm.actualState).toBe('Restoring');
+      expect(vm.restoreProgress).toStrictEqual({
+        type: 'restore', percentage: 100, complete: false, details: { volumes: [{ volumeName: 'root', progress: 100 }] },
+      });
+
+      lists[HCI.RESTORE][0].status.conditions = [{
+        type: 'InProgress', status: 'False', reason: 'Error', message: 'exceeded quota'
+      }];
+      expect(vm.actualState).toBe('Running');
+      expect(vm.restoreProgress).toStrictEqual({});
+      expect(vm.stateDescription).toBe('exceeded quota');
     });
 
     it('should not be Restoring if the restore of the annotation does not exist', () => {
@@ -470,7 +495,7 @@ describe('class VirtVm', () => {
             name: 'vm1', namespace: 'ns1', annotations: { 'restore.harvesterhci.io/name': 'other' }
           }
         },
-        restores: [{ id: 'ns1/r1', isComplete: false }]
+        restores: [{ id: 'ns1/r1' }]
       });
 
       expect(vm.actualState).toBe('Running');
@@ -560,7 +585,7 @@ describe('class VirtVm', () => {
         vmi:      readyVmi(),
         pods:     [pod],
         pvcs:     [pvc('disk-pvc', false)],
-        restores: [{ id: 'ns1/r1', isComplete: true }],
+        restores: [{ id: 'ns1/r1', status: { complete: true } }],
         vm:       {
           metadata: {
             name: 'vm1', namespace: 'ns1', annotations: { 'restore.harvesterhci.io/name': 'r1' }

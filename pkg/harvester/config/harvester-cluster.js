@@ -705,6 +705,7 @@ export function init($plugin, store) {
     [
       HCI.SCHEDULE_VM_BACKUP,
       HCI.BACKUP,
+      HCI.RESTORE,
       HCI.SNAPSHOT,
       HCI.VM_SNAPSHOT,
     ],
@@ -791,6 +792,21 @@ export function init($plugin, store) {
     route:      {
       name:   `${ PRODUCT_NAME }-c-cluster-resource`,
       params: { resource: HCI.BACKUP }
+    },
+    exact: false
+  });
+
+  configureType(HCI.RESTORE, { isCreatable: false, canYaml: false });
+  virtualType({
+    labelKey:   'harvester.restore.label',
+    name:       HCI.RESTORE,
+    namespaced: true,
+    weight:     199,
+    ifHaveType: HCI.RESTORE,
+    ifHaveVerb: 'GET',
+    route:      {
+      name:   `${ PRODUCT_NAME }-c-cluster-resource`,
+      params: { resource: HCI.RESTORE }
     },
     exact: false
   });

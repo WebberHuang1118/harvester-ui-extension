@@ -9,6 +9,7 @@ import { Banner } from '@components/Banner';
 import AsyncButton from '@shell/components/AsyncButton';
 import LabeledSelect from '@shell/components/form/LabeledSelect';
 import { HCI } from '../types';
+import { restoreLocation } from '../utils/backup';
 
 export default {
   name: 'HarvesterRestoreModal',
@@ -89,23 +90,11 @@ export default {
           false
         );
 
-        if (res._status === 200 || res._status === 204) {
-          this.$store.dispatch(
-            'growl/success',
-            {
-              title:   this.t('generic.notification.title.succeed'),
-              message: this.t('harvester.modal.restore.success', { name: this.backupName })
-            },
-            { root: true }
-          );
-
-          this.close();
-          buttonCb(true);
-        } else {
-          const error = [res?.data] || exceptionToErrorsArray(res);
-
-          this['errors'] = error;
+        if (res._status !== 200 && res._status !== 204) {
+          this.errors = [res.data];
           buttonCb(false);
+
+          return;
         }
       } catch (err) {
         const error = err?.data || err;
@@ -113,7 +102,24 @@ export default {
 
         this['errors'] = message;
         buttonCb(false);
+
+        return;
       }
+
+      const restore = `${ this.actionResource.metadata.namespace }/${ name }`;
+      const location = restoreLocation(this.$store.getters, restore);
+
+      if (location) {
+        this.$router.push(location);
+      } else {
+        this.$store.dispatch('growl/success', {
+          title:   this.t('generic.notification.title.succeed'),
+          message: this.t('harvester.modal.restore.success', { name: this.backupName })
+        }, { root: true });
+      }
+
+      this.close();
+      buttonCb(true);
     }
   }
 };

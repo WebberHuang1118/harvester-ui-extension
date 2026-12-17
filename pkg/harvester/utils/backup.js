@@ -1,4 +1,23 @@
+import { PRODUCT_NAME } from '../config/harvester';
+import { HCI } from '../types';
+
 export const DEFAULT_FS_FREEZE_DEADLINE = '1s';
+
+export function restoreLocation(getters, restore) {
+  if (getters.productId !== PRODUCT_NAME || !getters['harvester-common/getFeatureEnabled']('trackVMRestore')) {
+    return null;
+  }
+
+  if (!getters['harvester/canList'](HCI.RESTORE)) {
+    return null;
+  }
+
+  return {
+    name:   `${ PRODUCT_NAME }-c-cluster-resource`,
+    params: { resource: HCI.RESTORE },
+    query:  restore ? { restore } : {},
+  };
+}
 
 /**
  * Generate filesystem freeze deadline options with i18n translations
